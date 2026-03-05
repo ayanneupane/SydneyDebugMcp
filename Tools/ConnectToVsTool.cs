@@ -19,6 +19,6 @@ internal sealed class ConnectToVsTool
     public static async Task<string> ConnectToVs(VsDebugger debugger, CancellationToken ct)
     {
         await debugger.ConnectAsync(ct);
-        return "Connected to Visual Studio with Sydney solution.";
+        return $"Connected to Visual Studio with Sydney solution. Solution root: {debugger.SolutionDirectory}";
     }
 }

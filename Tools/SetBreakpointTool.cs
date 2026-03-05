@@ -18,7 +18,7 @@ internal sealed class SetBreakpointTool
         "Default breakpoint (hit on every request): RequestContextInitializer.cs:255.")]
     public static async Task<string> SetBreakpoint(
         VsDebugger debugger,
-        [Description("Absolute path to the source file, e.g. C:\\Sydney\\...\\Foo.cs")] string file,
+        [Description(@"Path to the source file — absolute, or relative to the solution directory (shown by connect_to_vs). Example: src\Service\Implementation\RequestContextInitializer\RequestContextInitializer.cs")] string file,
         [Description("1-based line number")] int line,
         CancellationToken ct)
     {

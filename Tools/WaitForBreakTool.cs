@@ -15,10 +15,12 @@ internal sealed class WaitForBreakTool
     [Description(
         "Polls until Visual Studio enters Break mode (i.e. a breakpoint is hit). " +
         "Use after sending a request via the browser to wait for the breakpoint to trigger. " +
+        "This tool blocks and polls autonomously — do NOT ask the user when the breakpoint is hit; " +
+        "just call this tool and it will return automatically once Break mode is detected. " +
         "Returns as soon as Break mode is detected or throws on timeout.")]
     public static async Task<string> WaitForBreak(
         VsDebugger debugger,
-        [Description("Maximum seconds to wait before giving up (default: 60)")] int timeoutSeconds = 60,
+        [Description("Maximum seconds to wait before giving up (default: 300)")] int timeoutSeconds = 300,
         CancellationToken ct = default)
     {
         await debugger.WaitForBreakAsync(timeoutSeconds, ct);

@@ -14,7 +14,7 @@ internal sealed class RemoveBreakpointTool
     [Description("Removes the breakpoint at the given file and line. No-op if none exists.")]
     public static async Task<string> RemoveBreakpoint(
         VsDebugger debugger,
-        [Description("Absolute path to the source file")] string file,
+        [Description(@"Path to the source file — absolute, or relative to the solution directory (shown by connect_to_vs). Example: src\Service\Implementation\RequestContextInitializer\RequestContextInitializer.cs")] string file,
         [Description("1-based line number")] int line,
         CancellationToken ct)
     {

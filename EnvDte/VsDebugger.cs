@@ -23,7 +23,10 @@ internal sealed class VsDebugger : IDisposable
 {
     private readonly BlockingCollection<Action> _queue = new();
     private DTE2? _dte;
+    private string? _solutionDirectory;
     private bool _disposed;
+
+    public string? SolutionDirectory => _solutionDirectory;  // safe: string ref write is atomic
 
     public VsDebugger()
     {
@@ -67,7 +70,18 @@ internal sealed class VsDebugger : IDisposable
     private void EnsureConnected()
     {
         if (_dte is null)
+        {
             _dte = VsConnection.FindSydneyInstance();
+            _solutionDirectory = Path.GetDirectoryName(_dte.Solution.FullName);
+        }
+    }
+
+    private string ResolveFilePath(string path)
+    {
+        if (Path.IsPathRooted(path)) return path;
+        if (_solutionDirectory is null)
+            throw new InvalidOperationException("Not connected to VS — call connect_to_vs first.");
+        return Path.Combine(_solutionDirectory, path);
     }
 
     private DTE2 Dte => _dte!;
@@ -100,22 +114,24 @@ internal sealed class VsDebugger : IDisposable
         => RunAsync(() =>
         {
             EnsureConnected();
+            var resolved = ResolveFilePath(file);
             var dbg = Dbg;
             foreach (Breakpoint bp in dbg.Breakpoints)
             {
-                if (bp.File.Equals(file, StringComparison.OrdinalIgnoreCase) && bp.FileLine == line)
+                if (bp.File.Equals(resolved, StringComparison.OrdinalIgnoreCase) && bp.FileLine == line)
                 { bp.Delete(); break; }
             }
-            dbg.Breakpoints.Add(File: file, Line: line);
+            dbg.Breakpoints.Add(File: resolved, Line: line);
         }, ct);
 
     public Task RemoveBreakpointAsync(string file, int line, CancellationToken ct = default)
         => RunAsync(() =>
         {
             EnsureConnected();
+            var resolved = ResolveFilePath(file);
             foreach (Breakpoint bp in Dbg.Breakpoints)
             {
-                if (bp.File.Equals(file, StringComparison.OrdinalIgnoreCase) && bp.FileLine == line)
+                if (bp.File.Equals(resolved, StringComparison.OrdinalIgnoreCase) && bp.FileLine == line)
                 { bp.Delete(); return; }
             }
         }, ct);
